@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rice Leaf GAN Generator</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f4f7f6;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .navbar {
+            background-color: #2e7d32 !important;
+        }
+
+        .card {
+            border-radius: 15px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .generate-btn {
+            background-color: #43a047;
+            border: none;
+        }
+
+        .generate-btn:hover {
+            background-color: #2e7d32;
+        }
+
+        .img-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .generated-img {
+            width: 100%;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar navbar-dark mb-4">
+        <div class="container">
+            <a class="navbar-brand" href="#">🌾 Rice Leaf Disease GAN</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card p-4">
+                    <h5>Generation Settings</h5>
+                    <hr>
+                    <form id="genForm">
+                        <div class="mb-3">
+                            <label class="form-label">Crop Type</label>
+                            <select class="form-select" id="crop">
+                                <option value="rice">Rice</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Disease Category</label>
+                            <select class="form-select" id="disease">
+                                <option value="Bacterial leaf blight">Bacterial leaf blight</option>
+                                <option value="Brown spot">Brown spot</option>
+                                <option value="Leaf smut">Leaf smut</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Number of Images: <span id="countVal">4</span></label>
+                            <input type="range" class="form-range" min="1" max="16" value="4" id="count"
+                                oninput="document.getElementById('countVal').innerText = this.value">
+                        </div>
+                        <button type="button" class="btn btn-primary w-100 generate-btn"
+                            onclick="generateImages()">Generate</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-md-8">
+                <div class="card p-4 h-100">
+                    <div class="d-flex justify-content-between">
+                        <h5>Generated Samples</h5>
+                        <button class="btn btn-sm btn-outline-success" id="downloadBtn" style="display:none;">Download
+                            ZIP</button>
+                    </div>
+                    <div id="loading" class="text-center mt-5" style="display:none;">
+                        <div class="spinner-border text-success" role="status"></div>
+                        <p>Creating synthetic leaves...</p>
+                    </div>
+                    <div id="imageGrid" class="img-grid">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function generateImages() {
+            const disease = document.getElementById('disease').value;
+            const count = document.getElementById('count').value;
+            const grid = document.getElementById('imageGrid');
+            const loading = document.getElementById('loading');
+
+            grid.innerHTML = '';
+            loading.style.display = 'block';
+
+            // Call your Flask API
+            const response = await fetch('/generate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ disease, count })
+            });
+
+            const data = await response.json();
+            loading.style.display = 'none';
+
+            data.images.forEach(imgBase64 => {
+                const img = document.createElement('img');
+                img.src = `data:image/png;base64,${imgBase64}`;
+                img.className = 'generated-img';
+                grid.appendChild(img);
+            });
+
+            document.getElementById('downloadBtn').style.display = 'block';
+        }
+    </script>
+</body>
+
+</html>

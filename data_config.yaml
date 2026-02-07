@@ -1,0 +1,23 @@
+# Data configuration for Rice Leaf Disease GAN
+
+dataset:
+  root_dir: "./data/real"
+  train_dir: "train"
+  val_dir: "val"
+  test_dir: "test"
+
+image:
+  img_size: 64        # Can be 64 or 128
+  channels: 3         # RGB images
+
+classes:
+  - healthy
+  - brown_spot
+  - leaf_blast
+  - bacterial_blight
+  - sheath_blight
+
+training:
+  batch_size: 64
+  num_workers: 2
+  shuffle: true
